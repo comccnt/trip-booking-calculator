@@ -31,3 +31,6 @@ env/
 *.swo
 *~
 .DS_Store
+
+# Environment variables and secrets
+.env
