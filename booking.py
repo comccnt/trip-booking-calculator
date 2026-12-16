@@ -16,6 +16,18 @@ SEASONAL_DISCOUNTS = {
     12: 0.10,  # December — 10% off (pre-Christmas)
 }
 
+def _is_whole_number(value: object) -> bool:
+    """Check whether a value is a whole number (an int, but not a bool).
+
+    Args:
+        value: The value to check.
+
+    Returns:
+        True if value is an int and not True/False, otherwise False.
+    """
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
 TAX_RATES = {
     "france":    0.20,
     "japan":     0.10,
@@ -37,12 +49,17 @@ def calculate_total_price(base_price: float, nights: int, guests: int) -> float:
         Total price as a float.
 
     Raises:
-        ValueError: If base_price is negative, or nights or guests is 0
-            or less.
+        ValueError: If base_price is negative, or nights or guests is not
+            a whole number of at least 1.
     """
     # BUG 1 (hidden): no validation — nights=0 or guests=0 returns 0.0 silently - Fixed
     if base_price < 0:
         raise ValueError(f"base_price cannot be negative, got {base_price}")
+    if not _is_whole_number(nights) or not _is_whole_number(guests):
+        raise ValueError(
+            f"nights and guests must be whole numbers, "
+            f"got nights={nights!r}, guests={guests!r}"
+        )
     if nights <= 0:
         raise ValueError(f"nights must be at least 1, got {nights}")
     if guests <= 0:
@@ -65,7 +82,7 @@ def apply_seasonal_discount(price: float, month: int) -> float:
             inclusive.
     """
     # BUG 2 (hidden): no validation — month=0 or month=13 causes KeyError crash - Fixed
-    if isinstance(month, bool) or not isinstance(month, int):
+    if not _is_whole_number(month):
         raise ValueError(f"month must be a whole number, got {month!r}")
     if not 1 <= month <= 12:
         raise ValueError(f"month must be between 1 and 12, got {month}")
@@ -84,9 +101,11 @@ def calculate_tax(price: float, country: str) -> float:
         Tax amount as a float (not the total — just the tax).
 
     Raises:
-        ValueError: If country is not in TAX_RATES.
+        ValueError: If country is not text or is not in TAX_RATES.
     """
     # BUG 3 (hidden): unknown country returns 0.0 silently — should raise ValueError - Fixed
+    if not isinstance(country, str):
+        raise ValueError(f"country must be text, got {country!r}")
     key = country.lower()
     if key not in TAX_RATES:
         supported = ", ".join(sorted(TAX_RATES))
@@ -162,9 +181,9 @@ def calculate_final_price(base_price: float, nights: int, guests: int,
         Final price in USD including discount and tax, rounded to 2 decimals.
 
     Raises:
-        ValueError: If base_price is negative, nights or guests is 0 or
-            less, month is not a whole number from 1 to 12, or country has
-            no tax rate.
+        ValueError: If base_price is negative, nights or guests is not a
+            whole number of at least 1, month is not a whole number from
+            1 to 12, or country is not text or has no tax rate.
     """
     subtotal = calculate_total_price(base_price, nights, guests)
     discounted = apply_seasonal_discount(subtotal, month)

@@ -177,3 +177,21 @@ def test_apply_seasonal_discount_raises_value_error_for_non_integer_month(
     """Months must be whole numbers, not floats, strings or booleans."""
     with pytest.raises(ValueError):
         apply_seasonal_discount(1000.0, month)
+
+
+@pytest.mark.parametrize("nights, guests", [(2.5, 2), (3, 1.5), (True, 2)])
+def test_calculate_total_price_raises_value_error_for_non_integer_counts(
+    nights: object, guests: object
+) -> None:
+    """Nights and guests must be whole numbers."""
+    with pytest.raises(ValueError):
+        calculate_total_price(100.0, nights, guests)
+
+
+@pytest.mark.parametrize("country", [None, 42])
+def test_calculate_tax_raises_value_error_for_non_string_country(
+    country: object,
+) -> None:
+    """A country that is not text raises ValueError, not AttributeError."""
+    with pytest.raises(ValueError):
+        calculate_tax(1000.0, country)
