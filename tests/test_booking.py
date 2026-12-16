@@ -26,6 +26,7 @@ import pytest
 
 from booking import (
     apply_seasonal_discount,
+    calculate_final_price,
     calculate_tax,
     calculate_total_price,
     format_booking_summary,
@@ -103,3 +104,49 @@ def test_calculate_tax_raises_value_error_for_unknown_country() -> None:
     """'mars' has no tax rate, so it must not silently return 0."""
     with pytest.raises(ValueError):
         calculate_tax(1000.0, "mars")
+
+
+# --- calculate_final_price -------------------------------------------------
+
+
+def test_calculate_final_price_returns_correct_value() -> None:
+    """$100 x 3 nights x 2 guests = $600, -15% January = $510, +20% France = $612."""
+    assert calculate_final_price(100.0, 3, 2, 1, "france") == 612.0
+
+
+def test_calculate_final_price_with_no_discount_month() -> None:
+    """July has no discount: $200 x 2 x 1 = $400, +8% USA tax = $432."""
+    assert calculate_final_price(200.0, 2, 1, 7, "usa") == 432.0
+
+
+def test_calculate_final_price_december_boundary_month() -> None:
+    """Month 12 is valid: $500 x 1 x 1 = $500, -10% = $450, +10% Japan = $495."""
+    assert calculate_final_price(500.0, 1, 1, 12, "japan") == 495.0
+
+
+def test_calculate_final_price_accepts_mixed_case_country() -> None:
+    """Country names are case-insensitive, matching calculate_tax."""
+    assert calculate_final_price(500.0, 1, 1, 12, "Japan") == 495.0
+
+
+def test_calculate_final_price_zero_base_price_returns_zero() -> None:
+    """A free stay costs nothing after discount and tax."""
+    assert calculate_final_price(0.0, 3, 2, 1, "france") == 0.0
+
+
+@pytest.mark.parametrize(
+    "nights, guests, month, country",
+    [
+        (0, 2, 1, "france"),
+        (3, 0, 1, "france"),
+        (3, 2, 0, "france"),
+        (3, 2, 13, "france"),
+        (3, 2, 1, "mars"),
+    ],
+)
+def test_calculate_final_price_raises_value_error_for_invalid_input(
+    nights: int, guests: int, month: int, country: str
+) -> None:
+    """Invalid nights, guests, month or country raise ValueError."""
+    with pytest.raises(ValueError):
+        calculate_final_price(100.0, nights, guests, month, country)

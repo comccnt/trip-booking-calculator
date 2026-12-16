@@ -136,3 +136,30 @@ def format_booking_summary(trip_name: str, destination: str,
         f"  Guests:          {guests}\n"
         f"  Price per person: ${price_per_person:.2f}"
     )
+
+
+def calculate_final_price(base_price: float, nights: int, guests: int,
+                          month: int, country: str) -> float:
+    """Calculate the complete trip price, with seasonal discount and tax.
+
+    Combines calculate_total_price, apply_seasonal_discount and
+    calculate_tax in one step. Tax is charged on the discounted price.
+
+    Args:
+        base_price: Nightly rate per person in USD.
+        nights: Number of nights to stay.
+        guests: Number of guests.
+        month: Month of travel as an integer (1=January, 12=December).
+        country: Destination country name (case-insensitive, e.g. 'france').
+
+    Returns:
+        Final price in USD including discount and tax, rounded to 2 decimals.
+
+    Raises:
+        ValueError: If nights or guests is 0 or less, month is not between
+            1 and 12, or country has no tax rate.
+    """
+    subtotal = calculate_total_price(base_price, nights, guests)
+    discounted = apply_seasonal_discount(subtotal, month)
+    tax = calculate_tax(discounted, country)
+    return round(discounted + tax, 2)
