@@ -12,30 +12,34 @@ and booking summaries for a travel booking platform.
 - Use type hints for all function parameters and return values
 - Use f-strings for all string formatting
 - Raise ValueError with a clear message for invalid inputs
-  (never silently return 0 or None for bad data)
 
-## Testing Standards
-- Use pytest (not unittest) for all tests
-- Test file: tests/test_booking.py
-- Run tests with: pytest tests/ -v
-- Run with coverage: pytest tests/ -v --tb=short
-- Every function needs:
-    - At least one happy path test (normal valid input)
-    - At least one edge case test (boundary values)
-    - At least one error case test (invalid input raises ValueError)
-- Use descriptive test names: test_calculate_total_price_returns_correct_value
-- Use pytest.raises() to test exceptions
-- Never use real network calls or file I/O in tests
+## Git & Branching Conventions
+- Branch names must follow: feature/<short-description>  or  fix/<short-description>
+- Commit messages must follow this format:
+    <type>: <short summary in present tense>
+    Types allowed: feat, fix, refactor, test, docs, chore
+    Examples:
+      feat: add wishlist feature to booking summary
+      fix: handle zero guests in calculate_total_price
+      test: add edge case tests for apply_seasonal_discount
+- Never commit directly to main
+- Every new feature must be on its own branch
+- PR description must reference which functions were changed
 
 ## Project Structure
 ```
 trip_booking/
 ├── CLAUDE.md              ← You are here
-├── booking.py             ← Main booking logic (working code)
+├── booking.py             ← Main booking logic
 └── tests/
-    └── test_booking.py    ← Test suite (to be created in this demo)
+    └── test_booking.py    ← Test suite
 ```
 
+## Testing Standards
+- Use pytest for all tests
+- Run tests with: pytest tests/ -v
+- Every new function must have at least one test
+
 ## Off-Limits
-- Do NOT modify CLAUDE.md
-- Do NOT modify booking.py until a failing test reveals a bug
+- Do NOT modify CLAUDE.md unless explicitly asked
+- Do NOT push directly to main branch
