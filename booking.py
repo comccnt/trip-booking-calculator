@@ -37,9 +37,12 @@ def calculate_total_price(base_price: float, nights: int, guests: int) -> float:
         Total price as a float.
 
     Raises:
-        ValueError: If nights or guests is 0 or less.
+        ValueError: If base_price is negative, or nights or guests is 0
+            or less.
     """
     # BUG 1 (hidden): no validation — nights=0 or guests=0 returns 0.0 silently - Fixed
+    if base_price < 0:
+        raise ValueError(f"base_price cannot be negative, got {base_price}")
     if nights <= 0:
         raise ValueError(f"nights must be at least 1, got {nights}")
     if guests <= 0:
@@ -58,9 +61,12 @@ def apply_seasonal_discount(price: float, month: int) -> float:
         Discounted price as a float.
 
     Raises:
-        ValueError: If month is not between 1 and 12 inclusive.
+        ValueError: If month is not a whole number between 1 and 12
+            inclusive.
     """
     # BUG 2 (hidden): no validation — month=0 or month=13 causes KeyError crash - Fixed
+    if isinstance(month, bool) or not isinstance(month, int):
+        raise ValueError(f"month must be a whole number, got {month!r}")
     if not 1 <= month <= 12:
         raise ValueError(f"month must be between 1 and 12, got {month}")
     discount = SEASONAL_DISCOUNTS[month]
@@ -156,8 +162,9 @@ def calculate_final_price(base_price: float, nights: int, guests: int,
         Final price in USD including discount and tax, rounded to 2 decimals.
 
     Raises:
-        ValueError: If nights or guests is 0 or less, month is not between
-            1 and 12, or country has no tax rate.
+        ValueError: If base_price is negative, nights or guests is 0 or
+            less, month is not a whole number from 1 to 12, or country has
+            no tax rate.
     """
     subtotal = calculate_total_price(base_price, nights, guests)
     discounted = apply_seasonal_discount(subtotal, month)

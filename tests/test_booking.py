@@ -150,3 +150,24 @@ def test_calculate_final_price_raises_value_error_for_invalid_input(
     """Invalid nights, guests, month or country raise ValueError."""
     with pytest.raises(ValueError):
         calculate_final_price(100.0, nights, guests, month, country)
+
+
+def test_calculate_total_price_raises_value_error_for_negative_base_price() -> None:
+    """A negative nightly rate must not produce a negative price."""
+    with pytest.raises(ValueError):
+        calculate_total_price(-100.0, 3, 2)
+
+
+def test_calculate_final_price_raises_value_error_for_negative_base_price() -> None:
+    """The one-step price rejects a negative base price too."""
+    with pytest.raises(ValueError):
+        calculate_final_price(-100.0, 3, 2, 1, "france")
+
+
+@pytest.mark.parametrize("month", [1.5, "1", True])
+def test_apply_seasonal_discount_raises_value_error_for_non_integer_month(
+    month: object,
+) -> None:
+    """Months must be whole numbers, not floats, strings or booleans."""
+    with pytest.raises(ValueError):
+        apply_seasonal_discount(1000.0, month)
