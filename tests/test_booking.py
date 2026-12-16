@@ -64,7 +64,8 @@ def test_format_booking_summary_returns_formatted_summary() -> None:
         "  Guests:          2\n"
         "  Price per person: $600.00"
     )
-    assert format_booking_summary("Paris Getaway", "France", 1200.0, 2) == expected
+    summary = format_booking_summary("Paris Getaway", "France", 1200.0, 2)
+    assert summary == expected
 
 
 # --- Edge cases: invalid inputs must raise ValueError -----------------------
@@ -88,7 +89,8 @@ def test_apply_seasonal_discount_raises_value_error_for_month_zero() -> None:
         apply_seasonal_discount(1000.0, 0)
 
 
-def test_apply_seasonal_discount_raises_value_error_for_month_thirteen() -> None:
+def test_apply_seasonal_discount_raises_value_error_for_month_thirteen(
+) -> None:
     """Month 13 is above the valid 1-12 range."""
     with pytest.raises(ValueError):
         apply_seasonal_discount(1000.0, 13)

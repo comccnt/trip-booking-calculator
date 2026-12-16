@@ -37,7 +37,8 @@ TAX_RATES = {
 }
 
 
-def calculate_total_price(base_price: float, nights: int, guests: int) -> float:
+def calculate_total_price(base_price: float, nights: int,
+                          guests: int) -> float:
     """Calculate total booking price from base nightly rate.
 
     Args:
@@ -52,7 +53,8 @@ def calculate_total_price(base_price: float, nights: int, guests: int) -> float:
         ValueError: If base_price is negative, or nights or guests is not
             a whole number of at least 1.
     """
-    # BUG 1 (hidden): no validation — nights=0 or guests=0 returns 0.0 silently - Fixed
+    # BUG 1 (hidden): no validation — nights=0 or guests=0 returns 0.0
+    # silently - Fixed
     if base_price < 0:
         raise ValueError(f"base_price cannot be negative, got {base_price}")
     if not _is_whole_number(nights) or not _is_whole_number(guests):
@@ -81,7 +83,8 @@ def apply_seasonal_discount(price: float, month: int) -> float:
         ValueError: If month is not a whole number between 1 and 12
             inclusive.
     """
-    # BUG 2 (hidden): no validation — month=0 or month=13 causes KeyError crash - Fixed
+    # BUG 2 (hidden): no validation — month=0 or month=13 causes KeyError
+    # crash - Fixed
     if not _is_whole_number(month):
         raise ValueError(f"month must be a whole number, got {month!r}")
     if not 1 <= month <= 12:
@@ -103,7 +106,8 @@ def calculate_tax(price: float, country: str) -> float:
     Raises:
         ValueError: If country is not text or is not in TAX_RATES.
     """
-    # BUG 3 (hidden): unknown country returns 0.0 silently — should raise ValueError - Fixed
+    # BUG 3 (hidden): unknown country returns 0.0 silently — should raise
+    # ValueError - Fixed
     if not isinstance(country, str):
         raise ValueError(f"country must be text, got {country!r}")
     key = country.lower()
@@ -123,12 +127,14 @@ def get_price_category(total_price: float) -> str:
         total_price: Final price of the trip in USD.
 
     Returns:
-        'budget' for under $500, 'mid-range' for $500-$2000, 'luxury' for over $2000.
+        'budget' for under $500, 'mid-range' for $500-$2000,
+        'luxury' for over $2000.
 
     Raises:
         ValueError: If total_price is negative.
     """
-    # BUG 4 (hidden): negative price is not validated — returns 'budget' silently - Fixed
+    # BUG 4 (hidden): negative price is not validated — returns 'budget'
+    # silently - Fixed
     if total_price < 0:
         raise ValueError(f"total_price cannot be negative, got {total_price}")
     if total_price < 500:
